@@ -543,9 +543,9 @@ export function AdminPanel({
             02.17 Yönetim Paneli
           </h1>
           <div className="mt-3 flex flex-wrap gap-4 font-mono text-xs text-[#8E929B]">
-            <span>Benim Şiirlerim: {benimSiirler.length}</span>
+            <span>Şiirlerim: {benimSiirler.length}</span>
             <span className="text-[#D4A359]">
-              Onay Bekleyen Amatör: {pendingAmatorCount}
+              Onay Bekleyenler: {pendingAmatorCount}
             </span>
             <span>Usta Seçkileri: {ustaSiirler.length}</span>
           </div>
@@ -599,7 +599,7 @@ export function AdminPanel({
           }`}
         >
           <BookOpen className="h-3.5 w-3.5" />
-          <span>Benim Şiirlerim</span>
+          <span>Şiirlerim</span>
           <span className="rounded-full bg-[#0B0D10] px-2 py-0.5 text-[10px]">
             {benimSiirler.length}
           </span>
@@ -621,7 +621,7 @@ export function AdminPanel({
           }`}
         >
           <Inbox className="h-3.5 w-3.5" />
-          <span>Amatör Onayları</span>
+          <span>Dizelerde Yeni Kaybolanlar</span>
           <span
             className={`rounded-full px-2 py-0.5 text-[10px] ${
               pendingAmatorCount > 0
@@ -691,7 +691,7 @@ export function AdminPanel({
               <div className="mb-6 flex items-center justify-between border-b border-[#1F242D] pb-4">
                 <div>
                   <p className="font-mono text-[11px] tracking-[0.2em] text-[#D4A359] uppercase">
-                    Benim Şiirlerim &middot;{" "}
+                    Şiirlerim &middot;{" "}
                     {editingPoemId ? "Düzenleme" : "Yeni Kayıt"}
                   </p>
                   <h2 className="mt-1 text-xl font-medium text-[#EDE7DB]">
@@ -1300,7 +1300,7 @@ export function AdminPanel({
                               handleSetPoemStatus(
                                 siir,
                                 "yayinda",
-                                `"${siir.baslik}" onaylanarak Amatör Şairler bölümünde yayına alındı.`
+                                `"${siir.baslik}" onaylanarak Dizelerde Yeni Kaybolanlar bölümünde yayına alındı.`
                               )
                             }
                             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#D4A359] px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#0B0D10] transition-colors hover:bg-[#dfb16b] disabled:opacity-50"

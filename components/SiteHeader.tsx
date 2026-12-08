@@ -9,8 +9,8 @@ import type { ProfilRol } from "@/lib/types";
 
 const NAV_LINKS = [
   { href: "/", label: "Ana Sayfa" },
-  { href: "/benim-siirlerim", label: "Benim Şiirlerim" },
-  { href: "/amator-siirler", label: "Amatör Şairler" },
+  { href: "/benim-siirlerim", label: "Şiirlerim" },
+  { href: "/amator-siirler", label: "Dizelerde Yeni Kaybolanlar" },
   { href: "/manifesto", label: "Manifesto" },
 ];
 

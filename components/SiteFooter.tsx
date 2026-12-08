@@ -17,7 +17,7 @@ export function SiteFooter() {
             href="/benim-siirlerim"
             className="transition-colors hover:text-[#EDE7DB]"
           >
-            Benim Şiirlerim
+            Şiirlerim
           </Link>
           <span className="text-[#1F242D]" aria-hidden="true">
             /
@@ -26,7 +26,7 @@ export function SiteFooter() {
             href="/amator-siirler"
             className="transition-colors hover:text-[#EDE7DB]"
           >
-            Amatör Şairler
+            Dizelerde Yeni Kaybolanlar
           </Link>
           <span className="text-[#1F242D]" aria-hidden="true">
             /

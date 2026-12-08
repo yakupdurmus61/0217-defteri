@@ -141,7 +141,7 @@ export function SubmitPoemPanel({
     setDefterNotu("");
     setFeedback({
       type: "success",
-      text: `"${inserted.baslik}" editör onayına gönderildi. Onaylandığında Amatör Şairler bölümünde yayımlanacaktır.`,
+      text: `"${inserted.baslik}" editör onayına gönderildi. Onaylandığında Dizelerde Yeni Kaybolanlar bölümünde yayımlanacaktır.`,
     });
     setSubmitting(false);
     router.refresh();
@@ -185,8 +185,8 @@ export function SubmitPoemPanel({
               Şiir Gönder
             </h1>
             <p className="mt-2 text-sm italic text-[#8E929B]">
-              Gönderdiğiniz şiirler editör incelemesinin ardından Amatör Şairler
-              köşesinde mahlasınızla yayımlanır.
+              Gönderdiğiniz şiirler editör incelemesinin ardından Dizelerde Yeni
+              Kaybolanlar köşesinde mahlasınızla yayımlanır.
             </p>
           </div>
 

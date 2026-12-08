@@ -106,7 +106,7 @@ export function PoemReader({
   const backHref =
     siir.tur === "amator" ? "/amator-siirler" : "/benim-siirlerim";
   const backLabel =
-    siir.tur === "amator" ? "Amatör Şairlere Dön" : "Benim Şiirlerime Dön";
+    siir.tur === "amator" ? "Dizelerde Yeni Kaybolanlara Dön" : "Şiirlerime Dön";
 
   return (
     <div
@@ -189,7 +189,9 @@ export function PoemReader({
               <User className="h-3.5 w-3.5" />
               <span>{siir.yazar_adi}</span>
               {siir.tur === "amator" && (
-                <span className="text-[#8E929B]">&middot; Amatör Şair</span>
+                <span className="text-[#8E929B]">
+                  &middot; Dizelerde Yeni Kaybolanlar
+                </span>
               )}
             </p>
           )}

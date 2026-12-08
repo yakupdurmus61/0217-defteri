@@ -68,14 +68,14 @@ async function HomeShowcase() {
             className="inline-flex items-center gap-2 rounded-lg bg-[#D4A359] px-5 py-2.5 font-mono text-xs font-medium tracking-wider text-[#0B0D10] uppercase transition-colors hover:bg-[#dfb16b]"
           >
             <BookOpen className="h-3.5 w-3.5" />
-            <span>Benim Şiirlerim</span>
+            <span>Şiirlerim</span>
           </Link>
           <Link
             href="/amator-siirler"
             className="inline-flex items-center gap-2 rounded-lg border border-[#D4A359]/50 bg-[#0B0D10] px-5 py-2.5 font-mono text-xs tracking-wider text-[#D4A359] uppercase transition-colors hover:border-[#D4A359] hover:text-[#EDE7DB]"
           >
             <Feather className="h-3.5 w-3.5" />
-            <span>Amatör Şairler</span>
+            <span>Dizelerde Yeni Kaybolanlar</span>
           </Link>
           <Link
             href="/manifesto"
@@ -178,17 +178,17 @@ async function HomeShowcase() {
         )}
       </section>
 
-      {/* Vitrin: Benim Şiirlerim & Amatör Şairler */}
+      {/* Vitrin: Şiirlerim & Dizelerde Yeni Kaybolanlar */}
       <div className="grid gap-12 lg:grid-cols-2">
-        {/* Benim Şiirlerim Vitrin */}
-        <section aria-label="Benim Şiirlerim Vitrini">
+        {/* Şiirlerim Vitrin */}
+        <section aria-label="Şiirlerim Vitrini">
           <div className="mb-6 flex items-end justify-between gap-4 border-b border-[#1F242D] pb-4">
             <div>
               <p className="font-mono text-[11px] tracking-[0.22em] text-[#D4A359] uppercase">
                 02.17 Defteri
               </p>
               <h2 className="mt-1 text-2xl font-medium text-[#EDE7DB]">
-                Benim Şiirlerim
+                Şiirlerim
               </h2>
             </div>
             <Link
@@ -261,15 +261,15 @@ async function HomeShowcase() {
           )}
         </section>
 
-        {/* Amatör Şairler Vitrin */}
-        <section aria-label="Amatör Şairler Vitrini">
+        {/* Dizelerde Yeni Kaybolanlar Vitrin */}
+        <section aria-label="Dizelerde Yeni Kaybolanlar Vitrini">
           <div className="mb-6 flex items-end justify-between gap-4 border-b border-[#1F242D] pb-4">
             <div>
               <p className="font-mono text-[11px] tracking-[0.22em] text-[#D4A359] uppercase">
                 Atölye Katılımcıları
               </p>
               <h2 className="mt-1 text-2xl font-medium text-[#EDE7DB]">
-                Amatör Şairler
+                Dizelerde Yeni Kaybolanlar
               </h2>
             </div>
             <Link
@@ -285,7 +285,7 @@ async function HomeShowcase() {
             <div className="rounded-xl border border-[#1F242D] bg-[#13161C] p-8 text-center">
               <MessageSquareQuote className="mx-auto h-7 w-7 text-[#D4A359]/70" />
               <p className="mt-4 text-lg font-medium text-[#EDE7DB]">
-                Amatör köşenin ilk dizeleri seni bekliyor
+                Dizelerde yeni kaybolanların ilk satırları seni bekliyor
               </p>
               <p className="mx-auto mt-2 max-w-sm text-sm italic text-[#8E929B]">
                 Kendi mahlasınla kayıt ol, şiirini gönder ve okurlarla aynı

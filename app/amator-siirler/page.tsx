@@ -5,9 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import type { Siir } from "@/lib/types";
 
 export const metadata: Metadata = {
-  title: "Amatör Şairler",
+  title: "Dizelerde Yeni Kaybolanlar",
   description:
-    "02.17 Defteri amatör şair adaylarının şiirleri ve açık edebiyat atölyesi.",
+    "02.17 Defteri dizelerde yeni kaybolanların şiirleri ve açık edebiyat atölyesi.",
 };
 
 async function AmatorSiirlerContent() {
@@ -26,11 +26,11 @@ async function AmatorSiirlerContent() {
     <PoemCollectionView
       siirler={siirler}
       eyebrow="02.17 Atölyesi · Açık Sahne"
-      title="Amatör Şairler"
+      title="Dizelerde Yeni Kaybolanlar"
       subtitle="Genç ve amatör kalemlerin mahlaslarıyla yayımladığı şiirler. Her şiirin altında okur katkıları ve atölye notları sizi bekliyor."
       showAuthor
       showInviteBanner
-      emptyTitle="Amatör şairler köşesinin ilk sayfası henüz boş."
+      emptyTitle="Dizelerde yeni kaybolanlar köşesinin ilk sayfası henüz boş."
       emptySubtitle="Yukarıdaki çağrıdan ilk şiirini gönderen sen olabilirsin."
     />
   );
