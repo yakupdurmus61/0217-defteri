@@ -61,15 +61,17 @@ async function YonetimContent() {
 
 function YonetimFallback() {
   return (
-    <div className="mx-auto max-w-6xl px-6 py-12">
-      <div className="mb-8 h-24 rounded-xl border border-[#1F242D] bg-[#13161C]/70" />
-      <div className="space-y-4">
-        {[0, 1, 2].map((i) => (
-          <div
-            key={i}
-            className="h-28 rounded-xl border border-[#1F242D] bg-[#13161C]/70"
-          />
-        ))}
+    <div className="mx-auto max-w-7xl px-6 py-12 lg:px-10">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="h-[420px] rounded-2xl border border-[#1F242D] bg-[#13161C]/70 lg:col-span-3" />
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:col-span-9">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-44 rounded-xl border border-[#1F242D] bg-[#13161C]/70"
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

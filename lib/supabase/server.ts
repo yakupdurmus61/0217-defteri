@@ -1,7 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 export async function createClient() {
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient(
@@ -19,7 +21,7 @@ export async function createClient() {
             );
           } catch {
             // Server Component içinden çağrıldığında cookie yazma hatası yoksayılır;
-            // oturum yenileme middleware/proxy katmanında yapılır.
+            // oturum yenileme proxy katmanında yapılır.
           }
         },
       },

@@ -84,32 +84,60 @@ export function PoemCollectionView({
   const isFiltering = Boolean(query.trim() || selectedTag);
 
   return (
-    <div className="mx-auto max-w-4xl px-6 pb-10 pt-14 sm:pt-18">
+    <div className="mx-auto max-w-7xl px-6 pb-14 pt-12 sm:pt-16 lg:px-10">
       {/* Header */}
-      <section className="mb-12 border-b border-[#1F242D] pb-10 text-center">
-        <p className="mb-3 font-mono text-[11px] tracking-[0.26em] text-[#D4A359] uppercase">
-          {eyebrow}
-        </p>
-        <h1 className="text-3xl font-medium tracking-tight text-[#EDE7DB] sm:text-5xl">
-          {title}
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-base italic leading-relaxed text-[#8E929B]">
-          {subtitle}
-        </p>
+      <section className="mb-12 flex flex-col justify-between gap-6 border-b border-[#1F242D] pb-9 lg:flex-row lg:items-end">
+        <div className="max-w-2xl">
+          <p className="mb-2.5 font-mono text-[11px] tracking-[0.26em] text-[#D4A359] uppercase">
+            {eyebrow}
+          </p>
+          <h1 className="text-3xl font-medium tracking-tight text-[#EDE7DB] sm:text-5xl">
+            {title}
+          </h1>
+          <p className="mt-3.5 text-base italic leading-relaxed text-[#8E929B]">
+            {subtitle}
+          </p>
+        </div>
+
+        {/* Search Input aligned cleanly in header bar on wide screens */}
+        <div className="relative w-full lg:w-80">
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E929B]"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              showAuthor
+                ? "Başlık, dize veya mahlas ara..."
+                : "Başlık veya dize içinde ara..."
+            }
+            aria-label="Şiirlerde ara"
+            className="w-full rounded-lg border border-[#1F242D] bg-[#13161C]/90 py-3 pl-11 pr-10 font-serif text-sm text-[#EDE7DB] placeholder:italic placeholder:text-[#8E929B]/75 transition-colors focus:border-[#D4A359]/60 focus:outline-none"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Aramayı temizle"
+              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1 text-[#8E929B] transition-colors hover:text-[#EDE7DB]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
       </section>
 
       {/* Amateur Poet Invitation Banner */}
       {showInviteBanner && (
         <section
           aria-label="Şiir yayımlama çağrısı"
-          className="relative mb-12 overflow-hidden rounded-2xl border border-[#D4A359]/35 bg-[#13161C] p-6 sm:p-8"
+          className="relative mb-12 overflow-hidden rounded-2xl border border-[#D4A359]/35 border-l-2 border-l-[#D4A359] bg-[#13161C]/90 p-6 sm:p-8"
         >
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4A359]/70 to-transparent"
-            aria-hidden="true"
-          />
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-            <div className="max-w-xl">
+            <div className="max-w-2xl">
               <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.22em] text-[#D4A359] uppercase">
                 <Feather className="h-3.5 w-3.5" />
                 Açık Şiir Atölyesi
@@ -147,15 +175,11 @@ export function PoemCollectionView({
         <section className="mb-12" aria-label="Öne çıkan şiir">
           <Link
             href={`/siir/${featuredSiir.slug}`}
-            className="group relative block overflow-hidden rounded-xl border border-[#D4A359]/30 bg-[#13161C] p-7 transition-all duration-300 hover:border-[#D4A359]/65 sm:p-9"
+            className="group relative block overflow-hidden rounded-2xl border border-[#D4A359]/30 border-l-2 border-l-[#D4A359] bg-[#13161C]/95 p-7 transition-all duration-300 hover:border-[#D4A359]/65 hover:shadow-[0_0_32px_rgba(212,163,89,0.1)] sm:p-9"
           >
-            <div
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4A359]/70 to-transparent"
-              aria-hidden="true"
-            />
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-[#D4A359] uppercase">
-                <Sparkles className="h-3 w-3" />
+                <Sparkles className="h-3.5 w-3.5" />
                 Öne Çıkan
               </span>
               <span className="font-mono text-xs text-[#8E929B]">
@@ -167,72 +191,46 @@ export function PoemCollectionView({
               </span>
             </div>
 
-            <h2 className="text-2xl font-medium tracking-tight text-[#EDE7DB] transition-colors group-hover:text-[#D4A359] sm:text-3xl">
-              {featuredSiir.baslik}
-            </h2>
-
-            {(() => {
-              const preview = getVersePreview(featuredSiir.icerik, 4);
-              return (
-                <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-[#EDE7DB]/85">
-                  {preview.text}
-                  {preview.truncated ? "\n…" : ""}
-                </p>
-              );
-            })()}
-
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#1F242D] pt-4">
-              <div className="flex flex-wrap gap-2">
-                {(featuredSiir.etiketler ?? []).map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-[#1F242D] bg-[#0B0D10]/70 px-2.5 py-0.5 font-mono text-[11px] text-[#8E929B]"
-                  >
-                    #{tag}
-                  </span>
-                ))}
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-5">
+                <h2 className="text-2xl font-medium tracking-tight text-[#EDE7DB] transition-colors group-hover:text-[#D4A359] sm:text-3xl">
+                  {featuredSiir.baslik}
+                </h2>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {(featuredSiir.etiketler ?? []).map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-[#1F242D] bg-[#0B0D10]/70 px-2.5 py-0.5 font-mono text-[11px] text-[#8E929B]"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-[#D4A359]">
-                Şiiri Oku
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-              </span>
+
+              <div className="lg:col-span-7 lg:border-l lg:border-[#1F242D] lg:pl-8">
+                {(() => {
+                  const preview = getVersePreview(featuredSiir.icerik, 4);
+                  return (
+                    <p className="whitespace-pre-line text-base leading-relaxed text-[#EDE7DB]/85">
+                      {preview.text}
+                      {preview.truncated ? "\n…" : ""}
+                    </p>
+                  );
+                })()}
+                <span className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-[#D4A359]">
+                  Şiiri Oku
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                </span>
+              </div>
             </div>
           </Link>
         </section>
       )}
 
-      {/* Search & Tag Filter */}
-      <section className="mb-9 space-y-4" aria-label="Arama ve etiket filtresi">
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E929B]"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              showAuthor
-                ? "Başlık, dize veya şair mahlası ara..."
-                : "Başlık veya dize içinde ara..."
-            }
-            aria-label="Şiirlerde ara"
-            className="w-full rounded-lg border border-[#1F242D] bg-[#13161C] py-3 pl-11 pr-10 font-serif text-sm text-[#EDE7DB] placeholder:italic placeholder:text-[#8E929B]/75 transition-colors focus:border-[#D4A359]/60 focus:outline-none"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Aramayı temizle"
-              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1 text-[#8E929B] transition-colors hover:text-[#EDE7DB]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-
-        {allTags.length > 0 && (
+      {/* Tag Filter Pills */}
+      {allTags.length > 0 && (
+        <section className="mb-8" aria-label="Etiket filtresi">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -265,12 +263,12 @@ export function PoemCollectionView({
               );
             })}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
-      {/* Poem List */}
+      {/* Poem Grid */}
       <section aria-label="Şiir listesi">
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between">
           <h2 className="font-mono text-xs tracking-[0.2em] text-[#8E929B] uppercase">
             {isFiltering
               ? `Eşleşen Şiirler (${filteredSiirler.length})`
@@ -291,7 +289,7 @@ export function PoemCollectionView({
         </div>
 
         {filteredSiirler.length === 0 ? (
-          <div className="rounded-xl border border-[#1F242D] bg-[#13161C] px-8 py-16 text-center">
+          <div className="rounded-xl border border-[#1F242D] bg-[#13161C]/90 px-8 py-16 text-center">
             <p className="text-lg italic text-[#EDE7DB]/85">
               {siirler.length === 0
                 ? emptyTitle
@@ -304,7 +302,7 @@ export function PoemCollectionView({
             </p>
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredSiirler.map((siir) => {
               const preview = getVersePreview(siir.icerik, 4);
               const tags = (siir.etiketler ?? []).filter(Boolean);
@@ -312,57 +310,57 @@ export function PoemCollectionView({
               return (
                 <article
                   key={siir.id}
-                  className="group rounded-xl border border-[#1F242D] bg-[#13161C] transition-all duration-200 hover:border-[#D4A359]/45"
+                  className="group flex flex-col rounded-xl border border-[#1F242D] border-l-2 border-l-[#D4A359]/40 bg-[#13161C]/90 transition-all duration-300 hover:border-[#D4A359]/55 hover:border-l-[#D4A359] hover:shadow-[0_0_28px_rgba(212,163,89,0.08)]"
                 >
                   <Link
                     href={`/siir/${siir.slug}`}
-                    className="block p-6 sm:p-8"
+                    className="flex h-full flex-col justify-between p-6"
                   >
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-xs text-[#8E929B]">
-                        {formatStamp(
-                          siir.yazim_saati,
-                          siir.created_at,
-                          siir.mekan
-                        )}
-                      </span>
-                      <div className="flex items-center gap-3">
+                    <div>
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] text-[#8E929B]">
+                          {formatStamp(
+                            siir.yazim_saati,
+                            siir.created_at,
+                            siir.mekan
+                          )}
+                        </span>
                         {showAuthor && siir.yazar_adi && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4A359]/30 bg-[#D4A359]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#D4A359]">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#D4A359]/30 bg-[#D4A359]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#D4A359]">
                             <User className="h-3 w-3" />
                             {siir.yazar_adi}
                           </span>
                         )}
                         {!showAuthor && siir.one_cikan && (
-                          <span className="font-mono text-[10px] tracking-[0.18em] text-[#D4A359]/90 uppercase">
+                          <span className="font-mono text-[10px] tracking-[0.16em] text-[#D4A359]/90 uppercase">
                             ● Öne Çıkan
                           </span>
                         )}
                       </div>
+
+                      <h3 className="text-xl font-medium tracking-tight text-[#EDE7DB] transition-colors group-hover:text-[#D4A359]">
+                        {siir.baslik}
+                      </h3>
+
+                      <p className="mt-3.5 whitespace-pre-line text-sm leading-relaxed text-[#EDE7DB]/80">
+                        {preview.text}
+                        {preview.truncated ? "\n…" : ""}
+                      </p>
                     </div>
 
-                    <h3 className="text-xl font-medium tracking-tight text-[#EDE7DB] transition-colors group-hover:text-[#D4A359] sm:text-2xl">
-                      {siir.baslik}
-                    </h3>
-
-                    <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-[#EDE7DB]/80 sm:text-base">
-                      {preview.text}
-                      {preview.truncated ? "\n…" : ""}
-                    </p>
-
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-1">
-                      <div className="flex flex-wrap gap-2">
-                        {tags.map((tag) => (
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#1F242D]/80 pt-4">
+                      <div className="flex flex-wrap gap-1.5">
+                        {tags.slice(0, 3).map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full border border-[#1F242D] bg-[#0B0D10]/70 px-2.5 py-0.5 font-mono text-[11px] text-[#8E929B]"
+                            className="rounded-full border border-[#1F242D] bg-[#0B0D10]/70 px-2 py-0.5 font-mono text-[10px] text-[#8E929B]"
                           >
                             #{tag}
                           </span>
                         ))}
                       </div>
                       <span className="font-mono text-[11px] text-[#8E929B] transition-colors group-hover:text-[#D4A359]">
-                        Oku &amp; Atölyeye Katıl &rarr;
+                        Oku &amp; Atölye &rarr;
                       </span>
                     </div>
                   </Link>

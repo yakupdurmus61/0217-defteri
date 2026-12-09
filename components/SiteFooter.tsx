@@ -6,7 +6,7 @@ export function SiteFooter() {
       data-site-chrome="true"
       className="mt-20 border-t border-[#1F242D]/80 bg-[#0B0D10]"
     >
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row lg:px-10">
         <p className="font-mono text-[11px] tracking-[0.16em] text-[#8E929B]">
           <span className="text-[#D4A359]">02.17</span> DEFTERİ &middot; ŞİİR
           ATÖLYESİ &amp; GECE YARISI DİZELERİ

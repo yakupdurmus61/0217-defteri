@@ -110,7 +110,7 @@ export function PoemReader({
 
   return (
     <div
-      className={`relative mx-auto max-w-3xl px-6 transition-all duration-300 ${
+      className={`relative mx-auto max-w-4xl px-6 transition-all duration-300 lg:px-10 ${
         focusMode ? "py-16 sm:py-24" : "py-10 sm:py-16"
       }`}
     >
@@ -137,7 +137,7 @@ export function PoemReader({
           title={
             focusMode
               ? "Odak Modundan Çık (Esc)"
-              : "Odak Modu — Menüyü, alt bilgiyi ve atölyeyi gizle"
+              : "Odak Modu — Menüyü, çerçeveyi, alt bilgiyi ve atölyeyi gizle"
           }
           className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] tracking-[0.12em] transition-all ${
             focusMode
@@ -161,22 +161,40 @@ export function PoemReader({
 
       {/* Preview banner for non-published poems */}
       {siir.durum !== "yayinda" && !focusMode && (
-        <div className="mb-8 rounded-lg border border-[#D4A359]/35 bg-[#D4A359]/10 px-4 py-2.5 text-center font-mono text-xs text-[#D4A359]">
+        <div className="mx-auto mb-8 max-w-3xl rounded-lg border border-[#D4A359]/35 bg-[#D4A359]/10 px-4 py-2.5 text-center font-mono text-xs text-[#D4A359]">
           {siir.durum === "onay_bekliyor"
             ? "Bu şiir şu anda editör onayı bekliyor. Yalnızca şair ve yönetici önizleyebilir."
             : "Bu şiir taslak durumunda. Yalnızca şair ve yönetici görüntüleyebilir."}
         </div>
       )}
 
-      {/* Reading Surface */}
+      {/* Elevated "Defter Sayfası" Reading Frame */}
       <article
-        className={`mx-auto max-w-2xl rounded-2xl border transition-all duration-300 ${
+        className={`relative mx-auto max-w-3xl overflow-hidden transition-all duration-300 ${
           focusMode
-            ? "border-transparent bg-transparent px-2 py-6 sm:px-6"
-            : "border-[#1F242D] bg-[#13161C] px-6 py-10 sm:px-14 sm:py-14"
+            ? "rounded-none border border-transparent bg-transparent px-2 py-6 shadow-none sm:px-6"
+            : "notebook-page-lines rounded-2xl border border-[#1F242D] bg-[#13161C] px-8 py-12 shadow-[0_30px_80px_-28px_rgba(0,0,0,0.92)] sm:px-16 sm:py-16"
         }`}
       >
-        <header className="text-center">
+        {/* Classic notebook crimson/amber vertical margin line & top lamp sheen (hidden in Focus Mode) */}
+        {!focusMode && (
+          <>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4A359]/55 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-3.5 w-px bg-gradient-to-b from-[#9E4A47]/45 via-[#D4A359]/45 to-[#9E4A47]/35 sm:left-8"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-[18px] w-px bg-[#D4A359]/12 sm:left-[36px]"
+            />
+          </>
+        )}
+
+        <header className="relative text-center">
           <p className="font-mono text-xs tracking-[0.14em] text-[#8E929B]">
             {formatStamp(siir.yazim_saati, siir.created_at, siir.mekan)}
           </p>
@@ -203,7 +221,7 @@ export function PoemReader({
         </header>
 
         {/* Centered single-column verses */}
-        <div className="mx-auto mt-10 max-w-xl text-center">
+        <div className="relative mx-auto mt-10 max-w-xl text-center">
           <div className="whitespace-pre-line text-lg leading-relaxed text-[#EDE7DB] sm:text-[19px] sm:leading-[1.95]">
             {siir.icerik}
           </div>
@@ -213,7 +231,7 @@ export function PoemReader({
         {hasNote && (
           <aside
             aria-label="02.17 Notu"
-            className="mx-auto mt-14 max-w-xl rounded-lg border border-[#1F242D] border-l-2 border-l-[#D4A359] bg-[#0B0D10]/70 px-6 py-5 text-left"
+            className="relative mx-auto mt-14 max-w-xl rounded-lg border border-[#1F242D] border-l-2 border-l-[#D4A359] bg-[#0B0D10]/75 px-6 py-5 text-left"
           >
             <p className="font-mono text-[11px] tracking-[0.22em] text-[#D4A359] uppercase">
               02.17 Notu
@@ -226,7 +244,7 @@ export function PoemReader({
 
         {/* Tags & Copy Actions */}
         {!focusMode && (
-          <footer className="mt-12 border-t border-[#1F242D] pt-7">
+          <footer className="relative mt-12 border-t border-[#1F242D] pt-7">
             {tags.length > 0 && (
               <div className="mb-6 flex flex-wrap justify-center gap-2">
                 {tags.map((tag) => (

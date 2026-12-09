@@ -37,13 +37,13 @@ async function BenimSiirlerimContent() {
 
 function CollectionFallback() {
   return (
-    <div className="mx-auto max-w-4xl px-6 pb-10 pt-14">
-      <div className="mb-12 h-36 rounded-xl border border-[#1F242D] bg-[#13161C]/70" />
-      <div className="space-y-5">
-        {[0, 1, 2].map((i) => (
+    <div className="mx-auto max-w-7xl px-6 pb-14 pt-12 lg:px-10">
+      <div className="mb-12 h-32 rounded-xl border border-[#1F242D] bg-[#13161C]/70" />
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className="h-44 rounded-xl border border-[#1F242D] bg-[#13161C]/70"
+            className="h-56 rounded-xl border border-[#1F242D] bg-[#13161C]/70"
           />
         ))}
       </div>

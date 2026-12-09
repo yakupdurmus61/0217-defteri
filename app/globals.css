@@ -29,16 +29,61 @@ html {
 }
 
 body {
+  position: relative;
   background-color: var(--bg-night);
-  background-image: radial-gradient(
-    ellipse 80% 50% at 50% -10%,
-    rgba(212, 163, 89, 0.045),
-    transparent 65%
-  );
+  background-image:
+    radial-gradient(
+      ellipse at top,
+      rgba(212, 163, 89, 0.07),
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 85% 20%,
+      rgba(212, 163, 89, 0.025),
+      transparent 45%
+    );
+  background-attachment: fixed;
   color: var(--text-paper);
   font-family: var(--font-lora), Georgia, serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Architectural notebook grid layer (eliminates empty side-gutter feeling on wide displays) */
+.desk-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(237, 231, 219, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(237, 231, 219, 0.024) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(
+    ellipse 95% 85% at 50% 25%,
+    rgba(0, 0, 0, 0.85),
+    rgba(0, 0, 0, 0.28) 72%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 95% 85% at 50% 25%,
+    rgba(0, 0, 0, 0.85),
+    rgba(0, 0, 0, 0.28) 72%,
+    transparent 100%
+  );
+}
+
+/* Subtle tactile paper grain (SVG turbulence noise, ~2.5% opacity) */
+.paper-noise-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.026;
+}
+
+/* Subtle horizontal notebook paper lining inside elevated reading page */
+.notebook-page-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 35px,
+    rgba(237, 231, 219, 0.022) 35px,
+    rgba(237, 231, 219, 0.022) 36px
+  );
 }
 
 ::selection {
@@ -46,15 +91,16 @@ body {
   color: #ede7db;
 }
 
-/* Focus Mode hides header, footer, and marked non-reading chrome */
-html[data-focus-mode="true"] [data-site-chrome="true"] {
+/* Focus Mode hides header, footer, ambient grid, and marked non-reading chrome */
+html[data-focus-mode="true"] [data-site-chrome="true"],
+html[data-focus-mode="true"] .desk-grid-overlay {
   display: none !important;
 }
 
 html[data-focus-mode="true"] body {
   background-image: radial-gradient(
-    ellipse 60% 45% at 50% 25%,
-    rgba(212, 163, 89, 0.03),
+    ellipse 60% 45% at 50% 20%,
+    rgba(212, 163, 89, 0.035),
     transparent 70%
   );
 }
