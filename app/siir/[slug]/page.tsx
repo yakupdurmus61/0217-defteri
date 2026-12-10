@@ -4,7 +4,13 @@ import { notFound } from "next/navigation";
 import { PoemReader } from "@/components/PoemReader";
 import type { WorkshopUser } from "@/components/PoemWorkshop";
 import { createClient } from "@/lib/supabase/server";
-import type { ProfilRol, Siir, SiirKatki } from "@/lib/types";
+import type {
+  DizeNotu,
+  IlhamCagrisi,
+  ProfilRol,
+  Siir,
+  SiirKatki,
+} from "@/lib/types";
 import { getVersePreview } from "@/lib/utils";
 
 interface PoemPageProps {
@@ -95,14 +101,31 @@ async function PoemContent({ params }: PoemPageProps) {
 
   const supabase = await createClient();
 
-  const { data: katkilarData } = await supabase
-    .from("siir_katkilari")
-    .select("*")
-    .eq("siir_id", siir.id)
-    .order("created_at", { ascending: false });
+  const [katkilarRes, dizeNotlariRes, ilhamRes] = await Promise.all([
+    supabase
+      .from("siir_katkilari")
+      .select("*")
+      .eq("siir_id", siir.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("dize_notlari")
+      .select("*")
+      .eq("siir_id", siir.id)
+      .order("created_at", { ascending: false }),
+    siir.ilham_id
+      ? supabase
+          .from("ilham_cagrilari")
+          .select("*")
+          .eq("id", siir.ilham_id)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
 
   const initialKatkilar: SiirKatki[] =
-    (katkilarData as SiirKatki[] | null) ?? [];
+    (katkilarRes.data as SiirKatki[] | null) ?? [];
+  const initialDizeNotlari: DizeNotu[] =
+    (dizeNotlariRes.data as DizeNotu[] | null) ?? [];
+  const linkedIlham = (ilhamRes.data as IlhamCagrisi | null) ?? null;
 
   if (siir.durum === "yayinda") {
     try {
@@ -119,6 +142,8 @@ async function PoemContent({ params }: PoemPageProps) {
     <PoemReader
       siir={siir}
       initialKatkilar={initialKatkilar}
+      initialDizeNotlari={initialDizeNotlari}
+      linkedIlham={linkedIlham}
       currentUser={currentUser}
     />
   );
@@ -126,8 +151,8 @@ async function PoemContent({ params }: PoemPageProps) {
 
 function PoemFallback() {
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12 sm:py-16">
-      <div className="mx-auto max-w-2xl rounded-2xl border border-[#1F242D] bg-[#13161C] px-6 py-14 sm:px-14">
+    <div className="mx-auto max-w-4xl px-6 py-12 sm:py-16 lg:px-10">
+      <div className="mx-auto max-w-3xl rounded-2xl border border-[#1F242D] bg-[#13161C] px-6 py-14 sm:px-14">
         <div className="mx-auto h-3 w-44 rounded bg-[#1F242D]/70" />
         <div className="mx-auto mt-5 h-9 w-64 rounded bg-[#1F242D]/70" />
         <div className="mx-auto mt-10 space-y-3">

@@ -4,51 +4,75 @@ import {
   ArrowRight,
   BookOpen,
   Feather,
+  Flame,
   MessageSquareQuote,
   Sparkles,
   User,
 } from "lucide-react";
+import { DailyMasterQuote } from "@/components/DailyMasterQuote";
 import { createClient } from "@/lib/supabase/server";
-import type { Siir, UstaSiir } from "@/lib/types";
-import { formatStamp, getVersePreview } from "@/lib/utils";
+import type { IlhamCagrisi, Siir, UstaSiir } from "@/lib/types";
+import {
+  formatStamp,
+  getIstanbulDayInfo,
+  getVersePreview,
+} from "@/lib/utils";
 
 async function HomeShowcase() {
   const supabase = await createClient();
 
-  const [ustaRes, featuredRes, benimRes, amatorRes] = await Promise.all([
-    supabase
-      .from("usta_siirler")
-      .select("*")
-      .order("sira_no", { ascending: true, nullsFirst: false })
-      .order("created_at", { ascending: true }),
-    supabase
-      .from("siirler")
-      .select("*")
-      .eq("durum", "yayinda")
-      .eq("one_cikan", true)
-      .order("created_at", { ascending: false })
-      .limit(1),
-    supabase
-      .from("siirler")
-      .select("*")
-      .eq("tur", "benim")
-      .eq("durum", "yayinda")
-      .order("created_at", { ascending: false })
-      .limit(6),
-    supabase
-      .from("siirler")
-      .select("*")
-      .eq("tur", "amator")
-      .eq("durum", "yayinda")
-      .order("created_at", { ascending: false })
-      .limit(6),
-  ]);
+  const [ustaRes, featuredRes, benimRes, amatorRes, ilhamRes] =
+    await Promise.all([
+      supabase
+        .from("usta_siirler")
+        .select("*")
+        .order("sira_no", { ascending: true, nullsFirst: false })
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("siirler")
+        .select("*")
+        .eq("durum", "yayinda")
+        .eq("one_cikan", true)
+        .order("created_at", { ascending: false })
+        .limit(1),
+      supabase
+        .from("siirler")
+        .select("*")
+        .eq("tur", "benim")
+        .eq("durum", "yayinda")
+        .order("created_at", { ascending: false })
+        .limit(6),
+      supabase
+        .from("siirler")
+        .select("*")
+        .eq("tur", "amator")
+        .eq("durum", "yayinda")
+        .order("created_at", { ascending: false })
+        .limit(6),
+      supabase
+        .from("ilham_cagrilari")
+        .select("*")
+        .eq("aktif", true)
+        .order("created_at", { ascending: false })
+        .limit(1),
+    ]);
 
   const ustaSiirler: UstaSiir[] = (ustaRes.data as UstaSiir[] | null) ?? [];
   const benimSiirler: Siir[] = (benimRes.data as Siir[] | null) ?? [];
   const amatorSiirler: Siir[] = (amatorRes.data as Siir[] | null) ?? [];
   const featuredSiir: Siir | null =
     ((featuredRes.data as Siir[] | null) ?? [])[0] ?? benimSiirler[0] ?? null;
+  const activeIlham: IlhamCagrisi | null =
+    ((ilhamRes.data as IlhamCagrisi[] | null) ?? [])[0] ?? null;
+
+  const { dayIndex, formattedDate } = getIstanbulDayInfo();
+  const todayQuote: UstaSiir | null =
+    ustaSiirler.length > 0
+      ? ustaSiirler[
+          ((dayIndex % ustaSiirler.length) + ustaSiirler.length) %
+            ustaSiirler.length
+        ]
+      : null;
 
   return (
     <div className="mx-auto max-w-7xl px-6 pb-14 pt-12 sm:pt-16 lg:px-10">
@@ -214,65 +238,56 @@ async function HomeShowcase() {
         </div>
       </section>
 
-      {/* Usta Şairlerden Seçkiler (3-Column Grid) */}
-      <section className="mb-20" aria-label="Usta Şairlerden Seçkiler">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[#1F242D] pb-4">
-          <div>
-            <p className="font-mono text-[11px] tracking-[0.24em] text-[#D4A359] uppercase">
-              Edebiyat Hafızası
-            </p>
-            <h2 className="mt-1.5 text-2xl font-medium tracking-tight text-[#EDE7DB] sm:text-3xl">
-              Usta Şairlerden Seçkiler
-            </h2>
-          </div>
-          <p className="font-mono text-xs text-[#8E929B]">
-            Kalemimize yön veren dizelerden alıntılar
-          </p>
-        </div>
+      {/* Haftalık 02.17 İlham Dizesi Davet Şeridi */}
+      {activeIlham && (
+        <section
+          aria-label="Haftalık İlham Çağrısı"
+          className="relative mb-16 overflow-hidden rounded-2xl border border-[#D4A359]/35 border-l-2 border-l-[#D4A359] bg-gradient-to-r from-[#13161C]/95 via-[#151820]/95 to-[#13161C]/95 px-6 py-6 sm:px-9 sm:py-7"
+        >
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.22em] text-[#D4A359] uppercase">
+                  <Flame className="h-3.5 w-3.5" />
+                  Haftalık 02.17 İlham Dizesi
+                </span>
+                <span className="text-[#1F242D]">&bull;</span>
+                <span className="font-mono text-xs text-[#8E929B]">
+                  {activeIlham.baslik}
+                </span>
+              </div>
 
-        {ustaSiirler.length === 0 ? (
-          <div className="rounded-xl border border-[#1F242D] bg-[#13161C] p-10 text-center">
-            <p className="text-sm italic text-[#8E929B]">
-              Henüz usta şairlerden seçki eklenmemiş.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {ustaSiirler.map((usta) => (
-              <article
-                key={usta.id}
-                className="relative flex flex-col justify-between rounded-xl border border-[#1F242D] border-l-2 border-l-[#D4A359]/40 bg-[#13161C]/90 p-6 transition-all duration-300 hover:border-[#D4A359]/50 hover:border-l-[#D4A359] hover:shadow-[0_0_28px_rgba(212,163,89,0.08)] sm:p-7"
+              <p className="mt-2.5 whitespace-pre-line font-serif text-base italic leading-relaxed text-[#EDE7DB] sm:text-lg">
+                “{activeIlham.ilham_dizesi}”
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <Link
+                href={`/siir-gonder?ilham=${activeIlham.id}`}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#D4A359] px-4 py-2.5 font-mono text-xs font-medium tracking-wider text-[#0B0D10] uppercase transition-colors hover:bg-[#dfb16b]"
               >
-                <div>
-                  <span
-                    className="font-serif text-3xl leading-none text-[#D4A359]/55"
-                    aria-hidden="true"
-                  >
-                    “
-                  </span>
-                  <p className="mt-2 whitespace-pre-line text-[15px] italic leading-relaxed text-[#EDE7DB]/90">
-                    {usta.dizeler}
-                  </p>
-                </div>
-
-                <footer className="mt-6 border-t border-[#1F242D] pt-4">
-                  <p className="text-base font-medium text-[#EDE7DB]">
-                    {usta.sair_adi}
-                  </p>
-                  <p className="mt-0.5 font-mono text-xs text-[#D4A359]">
-                    {usta.siir_basligi}
-                  </p>
-                  {usta.not_bilgisi && (
-                    <p className="mt-2 font-mono text-[11px] text-[#8E929B]">
-                      {usta.not_bilgisi}
-                    </p>
-                  )}
-                </footer>
-              </article>
-            ))}
+                <Feather className="h-3.5 w-3.5" />
+                <span>Bu Dizeye Yaz</span>
+              </Link>
+              <Link
+                href="/ilham"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#1F242D] bg-[#0B0D10] px-4 py-2.5 font-mono text-xs tracking-wider text-[#EDE7DB] transition-colors hover:border-[#D4A359]/60 hover:text-[#D4A359]"
+              >
+                <span>Çağrıyı İncele</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
-        )}
-      </section>
+        </section>
+      )}
+
+      {/* Günün Usta Seçkisi (Günlük deterministik 1 alıntı + Arşiv Modalı) */}
+      <DailyMasterQuote
+        todayQuote={todayQuote}
+        allQuotes={ustaSiirler}
+        formattedDate={formattedDate}
+      />
 
       {/* Şiirlerim (3-Column Grid) */}
       <section className="mb-20" aria-label="Şiirlerim Vitrini">
@@ -482,14 +497,7 @@ function HomeFallback() {
         <div className="h-80 rounded-2xl border border-[#1F242D] bg-[#13161C]/70 lg:col-span-7" />
         <div className="h-80 rounded-2xl border border-[#1F242D] bg-[#13161C]/70 lg:col-span-5" />
       </div>
-      <div className="mb-16 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <div
-            key={i}
-            className="h-56 rounded-xl border border-[#1F242D] bg-[#13161C]/70"
-          />
-        ))}
-      </div>
+      <div className="mb-16 h-60 rounded-2xl border border-[#1F242D] bg-[#13161C]/70" />
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {[0, 1, 2].map((i) => (
           <div

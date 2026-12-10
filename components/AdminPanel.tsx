@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Eye,
   FileEdit,
+  Flame,
   Inbox,
   Loader2,
   LogOut,
@@ -26,17 +27,32 @@ import {
   XCircle,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import type { Profil, Siir, SiirDurum, UstaSiir } from "@/lib/types";
-import { formatStamp, getVersePreview, normalizeTurkish } from "@/lib/utils";
+import type { IlhamCagrisi, Profil, Siir, SiirDurum, UstaSiir } from "@/lib/types";
+import { formatStamp, formatTurkishDate, getVersePreview, normalizeTurkish } from "@/lib/utils";
 
 interface AdminPanelProps {
   adminProfil: Profil;
   userEmail: string;
   initialSiirler: Siir[];
   initialUstaSiirler: UstaSiir[];
+  initialIlhamlar: IlhamCagrisi[];
 }
 
-type AdminSection = "benim" | "amator" | "usta";
+type AdminSection = "benim" | "amator" | "usta" | "ilham";
+
+interface IlhamEditorState {
+  baslik: string;
+  ilham_dizesi: string;
+  aciklama: string;
+  aktif: boolean;
+}
+
+const EMPTY_ILHAM_EDITOR: IlhamEditorState = {
+  baslik: "",
+  ilham_dizesi: "",
+  aciklama: "",
+  aktif: true,
+};
 
 interface UstaEditorState {
   sair_adi: string;
@@ -59,6 +75,7 @@ export function AdminPanel({
   userEmail,
   initialSiirler,
   initialUstaSiirler,
+  initialIlhamlar,
 }: AdminPanelProps) {
   const router = useRouter();
   const [section, setSection] = useState<AdminSection>("benim");
@@ -66,6 +83,7 @@ export function AdminPanel({
   const [siirler, setSiirler] = useState<Siir[]>(initialSiirler);
   const [ustaSiirler, setUstaSiirler] =
     useState<UstaSiir[]>(initialUstaSiirler);
+  const [ilhamlar, setIlhamlar] = useState<IlhamCagrisi[]>(initialIlhamlar);
 
   // Filters
   const [benimFilter, setBenimFilter] = useState<"tumu" | "yayinda" | "taslak">(
@@ -80,6 +98,12 @@ export function AdminPanel({
   const [ustaEditorOpen, setUstaEditorOpen] = useState(false);
   const [editingUstaId, setEditingUstaId] = useState<string | null>(null);
   const [ustaForm, setUstaForm] = useState<UstaEditorState>(EMPTY_USTA_EDITOR);
+
+  // İlham Editor
+  const [ilhamEditorOpen, setIlhamEditorOpen] = useState(false);
+  const [editingIlhamId, setEditingIlhamId] = useState<string | null>(null);
+  const [ilhamForm, setIlhamForm] =
+    useState<IlhamEditorState>(EMPTY_ILHAM_EDITOR);
 
   // Action states
   const [saving, setSaving] = useState(false);
@@ -360,6 +384,172 @@ export function AdminPanel({
     setBusyId(null);
   };
 
+  // --- Haftalık İlham Çağrıları CRUD ---
+  const openNewIlhamEditor = () => {
+    setEditingIlhamId(null);
+    setIlhamForm({
+      ...EMPTY_ILHAM_EDITOR,
+      baslik: `${ilhamlar.length + 1}. Hafta • `,
+    });
+    setFeedback(null);
+    setIlhamEditorOpen(true);
+  };
+
+  const openEditIlhamEditor = (ilham: IlhamCagrisi) => {
+    setEditingIlhamId(ilham.id);
+    setIlhamForm({
+      baslik: ilham.baslik,
+      ilham_dizesi: ilham.ilham_dizesi,
+      aciklama: ilham.aciklama ?? "",
+      aktif: ilham.aktif,
+    });
+    setFeedback(null);
+    setIlhamEditorOpen(true);
+  };
+
+  const closeIlhamEditor = () => {
+    setIlhamEditorOpen(false);
+    setEditingIlhamId(null);
+    setIlhamForm(EMPTY_ILHAM_EDITOR);
+  };
+
+  const handleSaveIlham = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setFeedback(null);
+
+    const baslik = ilhamForm.baslik.trim();
+    const ilhamDizesi = ilhamForm.ilham_dizesi.trim();
+
+    if (!baslik || !ilhamDizesi) {
+      showMessage("error", "Çağrı başlığı ve ilham dizesi zorunludur.");
+      return;
+    }
+
+    setSaving(true);
+    const supabase = createClient();
+
+    if (ilhamForm.aktif) {
+      await supabase
+        .from("ilham_cagrilari")
+        .update({ aktif: false })
+        .eq("aktif", true);
+    }
+
+    const payload = {
+      baslik,
+      ilham_dizesi: ilhamDizesi,
+      aciklama: ilhamForm.aciklama.trim() || null,
+      aktif: ilhamForm.aktif,
+    };
+
+    if (editingIlhamId) {
+      const { data, error } = await supabase
+        .from("ilham_cagrilari")
+        .update(payload)
+        .eq("id", editingIlhamId)
+        .select("*")
+        .single();
+
+      if (error) {
+        showMessage("error", `İlham çağrısı güncellenemedi: ${error.message}`);
+        setSaving(false);
+        return;
+      }
+
+      const updated = data as IlhamCagrisi;
+      setIlhamlar((prev) =>
+        prev.map((item) => {
+          if (item.id === updated.id) return updated;
+          return updated.aktif ? { ...item, aktif: false } : item;
+        })
+      );
+      closeIlhamEditor();
+      showMessage("success", `"${updated.baslik}" güncellendi.`);
+    } else {
+      const { data, error } = await supabase
+        .from("ilham_cagrilari")
+        .insert(payload)
+        .select("*")
+        .single();
+
+      if (error) {
+        showMessage("error", `İlham çağrısı eklenemedi: ${error.message}`);
+        setSaving(false);
+        return;
+      }
+
+      const inserted = data as IlhamCagrisi;
+      setIlhamlar((prev) => [
+        inserted,
+        ...prev.map((item) =>
+          inserted.aktif ? { ...item, aktif: false } : item
+        ),
+      ]);
+      closeIlhamEditor();
+      showMessage("success", `"${inserted.baslik}" ilham çağrısı eklendi.`);
+    }
+
+    setSaving(false);
+    router.refresh();
+  };
+
+  const handleSetActiveIlham = async (target: IlhamCagrisi) => {
+    setBusyId(target.id);
+    setFeedback(null);
+
+    const supabase = createClient();
+    await supabase
+      .from("ilham_cagrilari")
+      .update({ aktif: false })
+      .eq("aktif", true);
+
+    const { data, error } = await supabase
+      .from("ilham_cagrilari")
+      .update({ aktif: true })
+      .eq("id", target.id)
+      .select("*")
+      .single();
+
+    if (error) {
+      showMessage("error", `Aktif çağrı değiştirilemedi: ${error.message}`);
+    } else {
+      const updated = data as IlhamCagrisi;
+      setIlhamlar((prev) =>
+        prev.map((item) => ({
+          ...item,
+          aktif: item.id === updated.id,
+        }))
+      );
+      showMessage("success", `"${updated.baslik}" aktif haftalık çağrı yapıldı.`);
+      router.refresh();
+    }
+
+    setBusyId(null);
+  };
+
+  const handleDeleteIlham = async (ilham: IlhamCagrisi) => {
+    setBusyId(ilham.id);
+    setFeedback(null);
+
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("ilham_cagrilari")
+      .delete()
+      .eq("id", ilham.id);
+
+    if (error) {
+      showMessage("error", `İlham çağrısı silinemedi: ${error.message}`);
+    } else {
+      setIlhamlar((prev) => prev.filter((item) => item.id !== ilham.id));
+      if (editingIlhamId === ilham.id) closeIlhamEditor();
+      showMessage("success", `"${ilham.baslik}" silindi.`);
+      router.refresh();
+    }
+
+    setConfirmDeleteId(null);
+    setBusyId(null);
+  };
+
   const handleSignOut = async () => {
     setSigningOut(true);
     const supabase = createClient();
@@ -531,11 +721,35 @@ export function AdminPanel({
                   {ustaSiirler.length}
                 </span>
               </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={section === "ilham"}
+                onClick={() => {
+                  setSection("ilham");
+                  setSearchQuery("");
+                  setFeedback(null);
+                }}
+                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left font-mono text-xs transition-colors ${
+                  section === "ilham"
+                    ? "border-[#D4A359]/45 bg-[#D4A359]/12 text-[#D4A359]"
+                    : "border-transparent text-[#8E929B] hover:bg-[#0B0D10]/60 hover:text-[#EDE7DB]"
+                }`}
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <Flame className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">İlham Çağrıları</span>
+                </span>
+                <span className="shrink-0 rounded-full bg-[#0B0D10] px-2 py-0.5 text-[10px]">
+                  {ilhamlar.length}
+                </span>
+              </button>
             </div>
           </div>
 
           {/* Search & Status Filters (contextual for poem sections) */}
-          {section !== "usta" && (
+          {(section === "benim" || section === "amator") && (
             <div className="space-y-4 rounded-2xl border border-[#1F242D] bg-[#13161C]/90 p-4">
               <div>
                 <label
@@ -1306,6 +1520,274 @@ export function AdminPanel({
                             </p>
                           )}
                         </footer>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+          {/* ===================================================== */}
+          {/* SECTION 4: HAFTALIK İLHAM ÇAĞRILARI                   */}
+          {/* ===================================================== */}
+          {section === "ilham" && (
+            <div>
+              <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#1F242D] pb-4">
+                <div>
+                  <p className="font-mono text-[11px] tracking-[0.22em] text-[#D4A359] uppercase">
+                    02.17 Atölye
+                  </p>
+                  <h2 className="mt-1 text-2xl font-medium text-[#EDE7DB]">
+                    Haftalık İlham Çağrıları ({ilhamlar.length})
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={openNewIlhamEditor}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#D4A359] px-4 py-2 font-mono text-xs font-medium tracking-wider text-[#0B0D10] uppercase hover:bg-[#dfb16b]"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Yeni İlham Çağrısı</span>
+                </button>
+              </div>
+
+              {ilhamEditorOpen && (
+                <section className="mb-7 rounded-2xl border border-[#D4A359]/35 bg-[#13161C]/95 p-6">
+                  <div className="mb-5 flex items-center justify-between border-b border-[#1F242D] pb-3">
+                    <h3 className="text-lg font-medium text-[#EDE7DB]">
+                      {editingIlhamId
+                        ? "İlham Çağrısını Düzenle"
+                        : "Yeni Haftalık İlham Çağrısı"}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={closeIlhamEditor}
+                      className="cursor-pointer rounded-lg border border-[#1F242D] p-1.5 text-[#8E929B] hover:text-[#EDE7DB]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleSaveIlham} className="space-y-4">
+                    <div>
+                      <label
+                        htmlFor="ilham_baslik"
+                        className="mb-1.5 block font-mono text-[10px] tracking-[0.16em] text-[#8E929B] uppercase"
+                      >
+                        Hafta / Çağrı Başlığı *
+                      </label>
+                      <input
+                        id="ilham_baslik"
+                        type="text"
+                        required
+                        value={ilhamForm.baslik}
+                        onChange={(e) =>
+                          setIlhamForm((prev) => ({
+                            ...prev,
+                            baslik: e.target.value,
+                          }))
+                        }
+                        placeholder="Örn. 2. Hafta • Yağmurlu Pencere"
+                        className="w-full rounded-lg border border-[#1F242D] bg-[#0B0D10] px-3.5 py-2.5 text-sm text-[#EDE7DB] focus:border-[#D4A359]/70 focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="ilham_dizesi"
+                        className="mb-1.5 block font-mono text-[10px] tracking-[0.16em] text-[#8E929B] uppercase"
+                      >
+                        İlham Dizesi (Başlangıç Dizeleri) *
+                      </label>
+                      <textarea
+                        id="ilham_dizesi"
+                        rows={3}
+                        required
+                        value={ilhamForm.ilham_dizesi}
+                        onChange={(e) =>
+                          setIlhamForm((prev) => ({
+                            ...prev,
+                            ilham_dizesi: e.target.value,
+                          }))
+                        }
+                        placeholder="Şairlere ilham verecek açılış dizeleri..."
+                        className="w-full rounded-lg border border-[#1F242D] bg-[#0B0D10] px-3.5 py-2.5 font-serif text-base italic leading-relaxed text-[#EDE7DB] focus:border-[#D4A359]/70 focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="ilham_aciklama"
+                        className="mb-1.5 block font-mono text-[10px] tracking-[0.16em] text-[#8E929B] uppercase"
+                      >
+                        Atölye Açıklaması (İsteğe Bağlı)
+                      </label>
+                      <textarea
+                        id="ilham_aciklama"
+                        rows={2}
+                        value={ilhamForm.aciklama}
+                        onChange={(e) =>
+                          setIlhamForm((prev) => ({
+                            ...prev,
+                            aciklama: e.target.value,
+                          }))
+                        }
+                        placeholder="Bu haftaki çağrı için kısa yönlendirme..."
+                        className="w-full rounded-lg border border-[#1F242D] bg-[#0B0D10] px-3.5 py-2 text-sm text-[#EDE7DB] focus:border-[#D4A359]/70 focus:outline-none"
+                      />
+                    </div>
+
+                    <label className="inline-flex cursor-pointer items-center gap-2 select-none">
+                      <input
+                        type="checkbox"
+                        checked={ilhamForm.aktif}
+                        onChange={(e) =>
+                          setIlhamForm((prev) => ({
+                            ...prev,
+                            aktif: e.target.checked,
+                          }))
+                        }
+                        className="h-4 w-4 accent-[#D4A359]"
+                      />
+                      <span className="font-mono text-xs text-[#EDE7DB]">
+                        Bu çağrıyı aktif haftalık çağrı yap (diğerleri pasif olur)
+                      </span>
+                    </label>
+
+                    <div className="flex justify-end gap-2.5 pt-2">
+                      <button
+                        type="button"
+                        onClick={closeIlhamEditor}
+                        className="cursor-pointer rounded-lg border border-[#1F242D] px-4 py-2 font-mono text-xs text-[#8E929B] hover:text-[#EDE7DB]"
+                      >
+                        Vazgeç
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={saving}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#D4A359] px-5 py-2 font-mono text-xs font-medium tracking-wider text-[#0B0D10] uppercase hover:bg-[#dfb16b] disabled:opacity-60"
+                      >
+                        {saving && (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        )}
+                        <span>
+                          {editingIlhamId ? "Güncelle" : "Çağrıyı Oluştur"}
+                        </span>
+                      </button>
+                    </div>
+                  </form>
+                </section>
+              )}
+
+              {ilhamlar.length === 0 ? (
+                <div className="rounded-xl border border-[#1F242D] bg-[#13161C]/90 px-8 py-14 text-center">
+                  <p className="text-base italic text-[#8E929B]">
+                    Henüz haftalık ilham çağrısı oluşturulmamış.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  {ilhamlar.map((ilham) => {
+                    const isBusy = busyId === ilham.id;
+                    const isConfirming = confirmDeleteId === ilham.id;
+                    const participantCount = siirler.filter(
+                      (s) => s.ilham_id === ilham.id
+                    ).length;
+
+                    return (
+                      <article
+                        key={ilham.id}
+                        className={`flex flex-col justify-between rounded-xl border bg-[#13161C]/90 p-5 ${
+                          ilham.aktif
+                            ? "border-[#D4A359]/55 border-l-2 border-l-[#D4A359]"
+                            : "border-[#1F242D] border-l-2 border-l-[#1F242D]"
+                        }`}
+                      >
+                        <div>
+                          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase ${
+                                ilham.aktif
+                                  ? "border-[#D4A359]/50 bg-[#D4A359]/15 text-[#D4A359]"
+                                  : "border-[#1F242D] bg-[#0B0D10] text-[#8E929B]"
+                              }`}
+                            >
+                              <Flame className="h-3 w-3" />
+                              {ilham.aktif ? "Aktif Çağrı" : "Arşiv"}
+                            </span>
+                            <span className="font-mono text-[10px] text-[#8E929B]">
+                              {formatTurkishDate(ilham.created_at)} &middot;{" "}
+                              {participantCount} şiir
+                            </span>
+                          </div>
+
+                          <h3 className="text-lg font-medium text-[#EDE7DB]">
+                            {ilham.baslik}
+                          </h3>
+                          <p className="mt-3 whitespace-pre-line border-l-2 border-[#D4A359]/40 pl-3.5 text-sm italic leading-relaxed text-[#EDE7DB]/90">
+                            “{ilham.ilham_dizesi}”
+                          </p>
+                          {ilham.aciklama && (
+                            <p className="mt-3 text-xs leading-relaxed text-[#8E929B]">
+                              {ilham.aciklama}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#1F242D] pt-3.5">
+                          {!ilham.aktif && (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleSetActiveIlham(ilham)}
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4A359]/50 bg-[#D4A359]/12 px-3 py-1.5 font-mono text-[11px] text-[#D4A359] hover:bg-[#D4A359]/20 disabled:opacity-50"
+                            >
+                              <Sparkles className="h-3 w-3" />
+                              <span>Aktif Yap</span>
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => openEditIlhamEditor(ilham)}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#1F242D] bg-[#0B0D10] px-2.5 py-1.5 font-mono text-[11px] text-[#EDE7DB] hover:border-[#D4A359]/60 hover:text-[#D4A359]"
+                          >
+                            <Pencil className="h-3 w-3" />
+                            <span>Düzenle</span>
+                          </button>
+
+                          <div className="ml-auto">
+                            {isConfirming ? (
+                              <div className="inline-flex items-center gap-1.5 rounded border border-red-900/70 bg-red-950/40 px-2 py-1">
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => handleDeleteIlham(ilham)}
+                                  className="cursor-pointer font-mono text-[10px] text-red-300"
+                                >
+                                  Sil
+                                </button>
+                                <span className="text-red-900">/</span>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="cursor-pointer font-mono text-[10px] text-[#8E929B]"
+                                >
+                                  İptal
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(ilham.id)}
+                                className="cursor-pointer rounded border border-[#1F242D] bg-[#0B0D10] p-1.5 text-[#8E929B] hover:border-red-900/70 hover:text-red-400"
+                                title="Sil"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       </article>
                     );
                   })}

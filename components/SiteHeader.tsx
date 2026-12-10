@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { href: "/", label: "Ana Sayfa" },
   { href: "/benim-siirlerim", label: "Şiirlerim" },
   { href: "/amator-siirler", label: "Dizelerde Yeni Kaybolanlar" },
+  { href: "/ilham", label: "İlham Çağrısı" },
   { href: "/manifesto", label: "Manifesto" },
 ];
 

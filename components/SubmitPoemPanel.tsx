@@ -9,24 +9,30 @@ import {
   ExternalLink,
   Feather,
   FileEdit,
+  Flame,
   Loader2,
   RefreshCw,
   Send,
   Trash2,
   User,
 } from "lucide-react";
+import { PoemAudioInput } from "@/components/PoemAudioInput";
 import { createClient } from "@/lib/supabase/client";
-import type { Profil, Siir } from "@/lib/types";
+import type { IlhamCagrisi, Profil, Siir } from "@/lib/types";
 import { formatStamp, parseTagsInput, slugifyTurkish } from "@/lib/utils";
 
 interface SubmitPoemPanelProps {
   profil: Profil;
   initialSiirler: Siir[];
+  ilhamlar?: IlhamCagrisi[];
+  preselectedIlhamId?: string | null;
 }
 
 export function SubmitPoemPanel({
   profil,
   initialSiirler,
+  ilhamlar = [],
+  preselectedIlhamId = null,
 }: SubmitPoemPanelProps) {
   const router = useRouter();
   const [siirler, setSiirler] = useState<Siir[]>(initialSiirler);
@@ -39,6 +45,15 @@ export function SubmitPoemPanel({
   const [mekan, setMekan] = useState("");
   const [etiketlerInput, setEtiketlerInput] = useState("");
   const [defterNotu, setDefterNotu] = useState("");
+  const [sesUrl, setSesUrl] = useState<string | null>(null);
+  const [selectedIlhamId, setSelectedIlhamId] = useState<string>(
+    preselectedIlhamId ?? ""
+  );
+
+  const selectedIlham = useMemo(
+    () => ilhamlar.find((item) => item.id === selectedIlhamId) ?? null,
+    [ilhamlar, selectedIlhamId]
+  );
 
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -109,6 +124,8 @@ export function SubmitPoemPanel({
         tur: "amator",
         durum: "onay_bekliyor",
         one_cikan: false,
+        ses_url: sesUrl || null,
+        ilham_id: selectedIlhamId || null,
       })
       .select("*")
       .single();
@@ -139,6 +156,7 @@ export function SubmitPoemPanel({
     setMekan("");
     setEtiketlerInput("");
     setDefterNotu("");
+    setSesUrl(null);
     setFeedback({
       type: "success",
       text: `"${inserted.baslik}" editör onayına gönderildi. Onaylandığında Dizelerde Yeni Kaybolanlar bölümünde yayımlanacaktır.`,
@@ -225,6 +243,54 @@ export function SubmitPoemPanel({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Haftalık İlham Çağrısı Seçimi */}
+          {ilhamlar.length > 0 && (
+            <div className="rounded-xl border border-[#D4A359]/30 bg-[#0B0D10]/85 p-4">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor="ilham_select"
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.16em] text-[#D4A359] uppercase"
+                >
+                  <Flame className="h-3.5 w-3.5" />
+                  <span>Haftalık İlham Çağrısı (İsteğe Bağlı)</span>
+                </label>
+                <Link
+                  href="/ilham"
+                  className="font-mono text-[10px] text-[#8E929B] hover:text-[#D4A359]"
+                >
+                  Çağrı sayfasını gör &rarr;
+                </Link>
+              </div>
+              <select
+                id="ilham_select"
+                value={selectedIlhamId}
+                onChange={(e) => setSelectedIlhamId(e.target.value)}
+                className="w-full rounded-lg border border-[#1F242D] bg-[#13161C] px-3.5 py-2 font-mono text-xs text-[#EDE7DB] focus:border-[#D4A359]/70 focus:outline-none"
+              >
+                <option value="">Serbest şiir gönder (çağrıya bağlı değil)</option>
+                {ilhamlar.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.aktif ? "★ Aktif: " : ""}
+                    {item.baslik}
+                  </option>
+                ))}
+              </select>
+
+              {selectedIlham && (
+                <div className="mt-3 rounded-lg border border-[#1F242D] border-l-2 border-l-[#D4A359] bg-[#13161C]/90 px-4 py-3">
+                  <p className="whitespace-pre-line font-serif text-sm italic leading-relaxed text-[#EDE7DB]">
+                    “{selectedIlham.ilham_dizesi}”
+                  </p>
+                  {selectedIlham.aciklama && (
+                    <p className="mt-1.5 font-mono text-[11px] text-[#8E929B]">
+                      {selectedIlham.aciklama}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label
@@ -385,6 +451,12 @@ export function SubmitPoemPanel({
               className="w-full rounded-lg border border-[#1F242D] bg-[#0B0D10] px-4 py-3 text-sm italic leading-relaxed text-[#EDE7DB] placeholder:text-[#8E929B]/45 focus:border-[#D4A359]/70 focus:outline-none"
             />
           </div>
+
+          <PoemAudioInput
+            value={sesUrl}
+            onChange={setSesUrl}
+            userId={profil.id}
+          />
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#1F242D] pt-5">
             <p className="font-mono text-[11px] text-[#8E929B]">

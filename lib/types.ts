@@ -29,6 +29,8 @@ export interface Siir {
   yazar_id: string | null;
   yazar_adi: string | null;
   tur: SiirTur;
+  ilham_id?: string | null;
+  ses_url?: string | null;
 }
 
 export interface UstaSiir {
@@ -52,5 +54,30 @@ export interface SiirKatki {
   devam_dizeleri: string | null;
   begeni_notu: string | null;
   eksik_notu: string | null;
+  created_at: string;
+}
+
+export interface IlhamCagrisi {
+  id: string;
+  baslik: string;
+  ilham_dizesi: string;
+  aciklama: string | null;
+  aktif: boolean;
+  created_at: string;
+}
+
+export type DizeNotTuru =
+  | "Güçlü İmge"
+  | "Ritim & Ahenk"
+  | "Geliştirme Önerisi";
+
+export interface DizeNotu {
+  id: string;
+  siir_id: string;
+  dize_no: number;
+  kullanici_id: string;
+  yazar_gorunen_ad: string;
+  not_turu: string;
+  yorum: string;
   created_at: string;
 }

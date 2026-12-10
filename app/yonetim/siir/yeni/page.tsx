@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AdminPoemEditor } from "@/components/AdminPoemEditor";
 import { createClient } from "@/lib/supabase/server";
-import type { Profil } from "@/lib/types";
+import type { IlhamCagrisi, Profil } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Yeni Şiir Ekle",
@@ -20,19 +20,24 @@ async function YeniSiirContent() {
     redirect("/giris?next=/yonetim/siir/yeni");
   }
 
-  const { data: profilData } = await supabase
-    .from("profiller")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [profilRes, ilhamRes] = await Promise.all([
+    supabase.from("profiller").select("*").eq("id", user.id).maybeSingle(),
+    supabase
+      .from("ilham_cagrilari")
+      .select("*")
+      .order("aktif", { ascending: false })
+      .order("created_at", { ascending: false }),
+  ]);
 
-  const adminProfil = profilData as Profil | null;
+  const adminProfil = profilRes.data as Profil | null;
 
   if (!adminProfil || adminProfil.rol !== "admin") {
     redirect("/siir-gonder");
   }
 
-  return <AdminPoemEditor adminProfil={adminProfil} />;
+  const ilhamlar = (ilhamRes.data as IlhamCagrisi[] | null) ?? [];
+
+  return <AdminPoemEditor adminProfil={adminProfil} ilhamlar={ilhamlar} />;
 }
 
 function EditorFallback() {

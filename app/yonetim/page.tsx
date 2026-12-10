@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AdminPanel } from "@/components/AdminPanel";
 import { createClient } from "@/lib/supabase/server";
-import type { Profil, Siir, UstaSiir } from "@/lib/types";
+import type { IlhamCagrisi, Profil, Siir, UstaSiir } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Yönetim Paneli",
   description:
-    "02.17 Defteri yönetici paneli: kişisel şiirler, amatör şair onayları ve usta seçkileri.",
+    "02.17 Defteri yönetici paneli: kişisel şiirler, onaylar, usta seçkileri ve ilham çağrıları.",
 };
 
 async function YonetimContent() {
@@ -33,7 +33,7 @@ async function YonetimContent() {
     redirect("/siir-gonder");
   }
 
-  const [siirlerRes, ustaRes] = await Promise.all([
+  const [siirlerRes, ustaRes, ilhamRes] = await Promise.all([
     supabase
       .from("siirler")
       .select("*")
@@ -43,11 +43,18 @@ async function YonetimContent() {
       .select("*")
       .order("sira_no", { ascending: true, nullsFirst: false })
       .order("created_at", { ascending: true }),
+    supabase
+      .from("ilham_cagrilari")
+      .select("*")
+      .order("aktif", { ascending: false })
+      .order("created_at", { ascending: false }),
   ]);
 
   const initialSiirler: Siir[] = (siirlerRes.data as Siir[] | null) ?? [];
   const initialUstaSiirler: UstaSiir[] =
     (ustaRes.data as UstaSiir[] | null) ?? [];
+  const initialIlhamlar: IlhamCagrisi[] =
+    (ilhamRes.data as IlhamCagrisi[] | null) ?? [];
 
   return (
     <AdminPanel
@@ -55,6 +62,7 @@ async function YonetimContent() {
       userEmail={user.email ?? ""}
       initialSiirler={initialSiirler}
       initialUstaSiirler={initialUstaSiirler}
+      initialIlhamlar={initialIlhamlar}
     />
   );
 }

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { AdminPoemEditor } from "@/components/AdminPoemEditor";
 import { createClient } from "@/lib/supabase/server";
-import type { Profil, Siir } from "@/lib/types";
+import type { IlhamCagrisi, Profil, Siir } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Şiiri Düzenle",
@@ -25,9 +25,14 @@ async function EditPoemContent({ params }: EditPoemPageProps) {
     redirect(`/giris?next=${encodeURIComponent(`/yonetim/siir/${id}`)}`);
   }
 
-  const [profilRes, poemRes] = await Promise.all([
+  const [profilRes, poemRes, ilhamRes] = await Promise.all([
     supabase.from("profiller").select("*").eq("id", user.id).maybeSingle(),
     supabase.from("siirler").select("*").eq("id", id).maybeSingle(),
+    supabase
+      .from("ilham_cagrilari")
+      .select("*")
+      .order("aktif", { ascending: false })
+      .order("created_at", { ascending: false }),
   ]);
 
   const adminProfil = profilRes.data as Profil | null;
@@ -41,7 +46,15 @@ async function EditPoemContent({ params }: EditPoemPageProps) {
     notFound();
   }
 
-  return <AdminPoemEditor adminProfil={adminProfil} initialSiir={siir} />;
+  const ilhamlar = (ilhamRes.data as IlhamCagrisi[] | null) ?? [];
+
+  return (
+    <AdminPoemEditor
+      adminProfil={adminProfil}
+      initialSiir={siir}
+      ilhamlar={ilhamlar}
+    />
+  );
 }
 
 function EditorFallback() {

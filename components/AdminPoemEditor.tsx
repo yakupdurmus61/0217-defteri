@@ -7,23 +7,27 @@ import {
   ArrowLeft,
   Check,
   ExternalLink,
+  Flame,
   Loader2,
   RefreshCw,
   Save,
   Trash2,
 } from "lucide-react";
+import { PoemAudioInput } from "@/components/PoemAudioInput";
 import { createClient } from "@/lib/supabase/client";
-import type { Profil, Siir, SiirDurum } from "@/lib/types";
+import type { IlhamCagrisi, Profil, Siir, SiirDurum } from "@/lib/types";
 import { parseTagsInput, slugifyTurkish } from "@/lib/utils";
 
 interface AdminPoemEditorProps {
   adminProfil: Profil;
   initialSiir?: Siir | null;
+  ilhamlar?: IlhamCagrisi[];
 }
 
 export function AdminPoemEditor({
   adminProfil,
   initialSiir = null,
+  ilhamlar = [],
 }: AdminPoemEditorProps) {
   const router = useRouter();
   const isEditing = Boolean(initialSiir);
@@ -44,6 +48,10 @@ export function AdminPoemEditor({
     initialSiir?.durum ?? "taslak"
   );
   const [oneCikan, setOneCikan] = useState(initialSiir?.one_cikan ?? false);
+  const [sesUrl, setSesUrl] = useState<string | null>(
+    initialSiir?.ses_url ?? null
+  );
+  const [ilhamId, setIlhamId] = useState<string>(initialSiir?.ilham_id ?? "");
 
   const [savingMode, setSavingMode] = useState<"stay" | "back" | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -92,6 +100,8 @@ export function AdminPoemEditor({
       tur: initialSiir?.tur ?? ("benim" as const),
       yazar_id: initialSiir?.yazar_id ?? adminProfil.id,
       yazar_adi: initialSiir?.yazar_adi ?? adminAuthorName,
+      ses_url: sesUrl || null,
+      ilham_id: ilhamId || null,
       updated_at: new Date().toISOString(),
     };
 
@@ -407,6 +417,40 @@ export function AdminPoemEditor({
               className="w-full rounded-lg border border-[#1F242D] bg-[#0B0D10] px-4 py-3 text-sm italic leading-relaxed text-[#EDE7DB] placeholder:text-[#8E929B]/45 focus:border-[#D4A359]/70 focus:outline-none"
             />
           </div>
+
+          {/* Sesli Şiir Yükleme / Kayıt */}
+          <PoemAudioInput
+            value={sesUrl}
+            onChange={setSesUrl}
+            userId={adminProfil.id}
+          />
+
+          {/* İsteğe Bağlı Haftalık İlham Çağrısı Bağlantısı */}
+          {ilhamlar.length > 0 && (
+            <div>
+              <label
+                htmlFor="ilham_id"
+                className="mb-2 flex items-center gap-1.5 font-mono text-[11px] tracking-[0.16em] text-[#8E929B] uppercase"
+              >
+                <Flame className="h-3.5 w-3.5 text-[#D4A359]" />
+                <span>Haftalık İlham Çağrısı (İsteğe bağlı)</span>
+              </label>
+              <select
+                id="ilham_id"
+                value={ilhamId}
+                onChange={(e) => setIlhamId(e.target.value)}
+                className="w-full rounded-lg border border-[#1F242D] bg-[#0B0D10] px-4 py-2.5 font-mono text-xs text-[#EDE7DB] focus:border-[#D4A359]/70 focus:outline-none"
+              >
+                <option value="">Çağrıya bağlı değil</option>
+                {ilhamlar.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.aktif ? "★ " : ""}
+                    {item.baslik}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Status & Featured Row */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#1F242D] pt-6">

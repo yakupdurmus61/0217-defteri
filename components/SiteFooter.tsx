@@ -32,6 +32,15 @@ export function SiteFooter() {
             /
           </span>
           <Link
+            href="/ilham"
+            className="transition-colors hover:text-[#EDE7DB]"
+          >
+            İlham Çağrısı
+          </Link>
+          <span className="text-[#1F242D]" aria-hidden="true">
+            /
+          </span>
+          <Link
             href="/manifesto"
             className="transition-colors hover:text-[#EDE7DB]"
           >

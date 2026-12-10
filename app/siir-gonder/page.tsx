@@ -3,29 +3,46 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SubmitPoemPanel } from "@/components/SubmitPoemPanel";
 import { createClient } from "@/lib/supabase/server";
-import type { Profil, Siir } from "@/lib/types";
+import type { IlhamCagrisi, Profil, Siir } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Şiir Gönder",
-  description: "Amatör şairler için 02.17 Defteri şiir gönderim ve takip odası.",
+  description:
+    "Dizelerde Yeni Kaybolanlar için 02.17 Defteri şiir gönderim ve takip odası.",
 };
 
-async function SiirGonderContent() {
-  const supabase = await createClient();
+interface SiirGonderPageProps {
+  searchParams: Promise<{ ilham?: string }>;
+}
+
+async function SiirGonderContent({ searchParams }: SiirGonderPageProps) {
+  const [supabase, resolvedParams] = await Promise.all([
+    createClient(),
+    searchParams,
+  ]);
+
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/giris?next=/siir-gonder");
+    const nextUrl = resolvedParams.ilham
+      ? `/siir-gonder?ilham=${encodeURIComponent(resolvedParams.ilham)}`
+      : "/siir-gonder";
+    redirect(`/giris?next=${encodeURIComponent(nextUrl)}`);
   }
 
-  const [profilRes, siirlerRes] = await Promise.all([
+  const [profilRes, siirlerRes, ilhamRes] = await Promise.all([
     supabase.from("profiller").select("*").eq("id", user.id).maybeSingle(),
     supabase
       .from("siirler")
       .select("*")
       .eq("yazar_id", user.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("ilham_cagrilari")
+      .select("*")
+      .order("aktif", { ascending: false })
       .order("created_at", { ascending: false }),
   ]);
 
@@ -43,8 +60,23 @@ async function SiirGonderContent() {
   };
 
   const initialSiirler: Siir[] = (siirlerRes.data as Siir[] | null) ?? [];
+  const ilhamlar: IlhamCagrisi[] =
+    (ilhamRes.data as IlhamCagrisi[] | null) ?? [];
 
-  return <SubmitPoemPanel profil={profil} initialSiirler={initialSiirler} />;
+  const preselectedIlhamId =
+    resolvedParams.ilham &&
+    ilhamlar.some((item) => item.id === resolvedParams.ilham)
+      ? resolvedParams.ilham
+      : null;
+
+  return (
+    <SubmitPoemPanel
+      profil={profil}
+      initialSiirler={initialSiirler}
+      ilhamlar={ilhamlar}
+      preselectedIlhamId={preselectedIlhamId}
+    />
+  );
 }
 
 function SiirGonderFallback() {
@@ -56,10 +88,10 @@ function SiirGonderFallback() {
   );
 }
 
-export default function SiirGonderPage() {
+export default function SiirGonderPage({ searchParams }: SiirGonderPageProps) {
   return (
     <Suspense fallback={<SiirGonderFallback />}>
-      <SiirGonderContent />
+      <SiirGonderContent searchParams={searchParams} />
     </Suspense>
   );
 }

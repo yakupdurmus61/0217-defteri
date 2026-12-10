@@ -125,3 +125,31 @@ export function sanitizeNextPath(nextPath: string | null | undefined): string | 
   }
   return nextPath;
 }
+
+export function getIstanbulDayInfo(now: Date = new Date()): {
+  dayIndex: number;
+  formattedDate: string;
+} {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Istanbul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+
+  const year = Number(parts.find((p) => p.type === "year")?.value ?? 1970);
+  const month = Number(parts.find((p) => p.type === "month")?.value ?? 1);
+  const day = Number(parts.find((p) => p.type === "day")?.value ?? 1);
+
+  const istanbulMidnightUtc = Date.UTC(year, month - 1, day);
+  const dayIndex = Math.floor(istanbulMidnightUtc / 86_400_000);
+
+  const formattedDate = new Intl.DateTimeFormat("tr-TR", {
+    timeZone: "Europe/Istanbul",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(now);
+
+  return { dayIndex, formattedDate };
+}
