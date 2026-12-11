@@ -35,7 +35,10 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/siir-gonder") && !user) {
+  if (
+    (pathname.startsWith("/siir-gonder") || pathname.startsWith("/profil")) &&
+    !user
+  ) {
     const url = request.nextUrl.clone();
     url.pathname = "/giris";
     url.searchParams.set("next", pathname);
@@ -63,7 +66,7 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  if ((pathname === "/giris" || pathname === "/kayit") && user) {
+  if (pathname === "/giris" && user) {
     const { data: profil } = await supabase
       .from("profiller")
       .select("rol")
@@ -71,7 +74,7 @@ export async function updateSession(request: NextRequest) {
       .maybeSingle();
 
     const url = request.nextUrl.clone();
-    url.pathname = profil?.rol === "admin" ? "/yonetim" : "/siir-gonder";
+    url.pathname = profil?.rol === "admin" ? "/yonetim" : "/";
     url.search = "";
     return NextResponse.redirect(url);
   }

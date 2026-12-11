@@ -24,13 +24,7 @@ async function GirisContent({ searchParams }: GirisPageProps) {
   } = await supabase.auth.getUser();
 
   if (user) {
-    const { data: profil } = await supabase
-      .from("profiller")
-      .select("rol")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    redirect(profil?.rol === "admin" ? "/yonetim" : "/siir-gonder");
+    redirect("/");
   }
 
   return (

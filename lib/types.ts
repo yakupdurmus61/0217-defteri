@@ -75,6 +75,7 @@ export interface DizeNotu {
   id: string;
   siir_id: string;
   dize_no: number;
+  secili_dize?: string | null;
   kullanici_id: string;
   yazar_gorunen_ad: string;
   not_turu: string;

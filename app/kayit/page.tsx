@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { RegisterForm } from "@/components/RegisterForm";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,16 +23,6 @@ async function KayitContent({ searchParams }: KayitPageProps) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (user) {
-    const { data: profil } = await supabase
-      .from("profiller")
-      .select("rol")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    redirect(profil?.rol === "admin" ? "/yonetim" : "/siir-gonder");
-  }
-
   return (
     <div className="mx-auto flex min-h-[72vh] max-w-md flex-col justify-center px-6 py-14">
       <div className="rounded-2xl border border-[#1F242D] bg-[#13161C] p-8 sm:p-10">
@@ -50,7 +39,10 @@ async function KayitContent({ searchParams }: KayitPageProps) {
           </p>
         </div>
 
-        <RegisterForm nextPath={resolvedParams.next} />
+        <RegisterForm
+          nextPath={resolvedParams.next}
+          initialSessionEmail={user?.email ?? null}
+        />
       </div>
     </div>
   );

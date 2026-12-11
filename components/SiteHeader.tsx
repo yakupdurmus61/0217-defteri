@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Feather, LogOut, Menu, Shield, X } from "lucide-react";
+import { Feather, LogOut, Menu, Shield, User, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { ProfilRol } from "@/lib/types";
 
@@ -150,6 +150,18 @@ function HeaderInteractive() {
                 <span>Şiir Gönder</span>
               </Link>
 
+              <Link
+                href="/profil"
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-[11px] tracking-wider transition-colors ${
+                  isActivePath("/profil")
+                    ? "border-[#D4A359] bg-[#D4A359]/15 text-[#D4A359]"
+                    : "border-[#1F242D] bg-[#13161C] text-[#EDE7DB] hover:border-[#D4A359]/60 hover:text-[#D4A359]"
+                }`}
+              >
+                <User className="h-3.5 w-3.5 text-[#D4A359]" />
+                <span>Şair Köşem</span>
+              </Link>
+
               {auth.rol === "admin" && (
                 <Link
                   href="/yonetim"
@@ -242,6 +254,14 @@ function HeaderInteractive() {
                 >
                   <Feather className="h-3.5 w-3.5 text-[#D4A359]" />
                   <span>Şiir Gönder</span>
+                </Link>
+                <Link
+                  href="/profil"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#1F242D] bg-[#13161C] px-4 py-2.5 font-mono text-xs tracking-wider text-[#EDE7DB]"
+                >
+                  <User className="h-3.5 w-3.5 text-[#D4A359]" />
+                  <span>Şair Köşem</span>
                 </Link>
                 {auth.rol === "admin" && (
                   <Link

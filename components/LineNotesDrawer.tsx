@@ -97,6 +97,7 @@ export function LineNotesDrawer({
       .insert({
         siir_id: siirId,
         dize_no: dizeNo,
+        secili_dize: dizeText,
         kullanici_id: currentUser.id,
         yazar_gorunen_ad: currentUser.displayName,
         not_turu: notTuru,

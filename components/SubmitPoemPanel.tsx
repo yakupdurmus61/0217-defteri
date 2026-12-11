@@ -209,12 +209,18 @@ export function SubmitPoemPanel({
           </div>
 
           <div className="flex flex-wrap gap-3 font-mono text-xs">
-            <span className="rounded-lg border border-[#1F242D] bg-[#13161C] px-3 py-1.5 text-[#D4A359]">
+            <Link
+              href="/profil?durum=onay_bekliyor"
+              className="rounded-lg border border-[#1F242D] bg-[#13161C] px-3 py-1.5 text-[#D4A359] transition-colors hover:border-[#D4A359]/60 hover:bg-[#D4A359]/10"
+            >
               Onay Bekleyen: {stats.onayBekliyor}
-            </span>
-            <span className="rounded-lg border border-[#1F242D] bg-[#13161C] px-3 py-1.5 text-[#EDE7DB]">
+            </Link>
+            <Link
+              href="/profil?durum=yayinda"
+              className="rounded-lg border border-[#1F242D] bg-[#13161C] px-3 py-1.5 text-[#EDE7DB] transition-colors hover:border-[#D4A359]/60 hover:text-[#D4A359]"
+            >
               Yayında: {stats.yayinda}
-            </span>
+            </Link>
           </div>
         </div>
       </header>

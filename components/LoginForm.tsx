@@ -11,6 +11,32 @@ interface LoginFormProps {
   nextPath?: string | null;
 }
 
+function formatSignInError(message: string): string {
+  const lower = message.toLowerCase();
+
+  if (lower.includes("email not confirmed")) {
+    return "E-posta adresiniz henüz onaylanmamış. Lütfen gelen kutunuzu kontrol edin veya yöneticiden hesabınızı onaylamasını isteyin.";
+  }
+
+  if (lower.includes("invalid login credentials")) {
+    return "E-posta adresi veya şifre hatalı. Lütfen tekrar deneyin.";
+  }
+
+  if (lower.includes("too many requests") || lower.includes("rate limit")) {
+    return "Çok fazla giriş denemesi yapıldı. Lütfen birkaç dakika bekleyip tekrar deneyin.";
+  }
+
+  if (lower.includes("invalid email")) {
+    return "Lütfen geçerli bir e-posta adresi girin.";
+  }
+
+  if (lower.includes("user banned") || lower.includes("disabled")) {
+    return "Bu hesap şu anda devre dışı bırakılmış görünüyor. Lütfen yöneticiyle iletişime geçin.";
+  }
+
+  return `Giriş yapılamadı: ${message}`;
+}
+
 export function LoginForm({ nextPath }: LoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -34,27 +60,29 @@ export function LoginForm({ nextPath }: LoginFormProps) {
         });
 
       if (signInError || !data.user) {
-        setError("E-posta adresi veya şifre hatalı. Lütfen tekrar deneyin.");
+        setError(
+          signInError?.message
+            ? formatSignInError(signInError.message)
+            : "Giriş işlemi tamamlanamadı. Lütfen tekrar deneyin."
+        );
         setLoading(false);
         return;
       }
 
-      const { data: profil } = await supabase
-        .from("profiller")
-        .select("rol")
-        .eq("id", data.user.id)
-        .maybeSingle();
-
-      const isAdmin = profil?.rol === "admin";
-
       if (safeNext) {
-        if (safeNext.startsWith("/yonetim") && !isAdmin) {
-          router.push("/siir-gonder");
+        if (safeNext.startsWith("/yonetim")) {
+          const { data: profil } = await supabase
+            .from("profiller")
+            .select("rol")
+            .eq("id", data.user.id)
+            .maybeSingle();
+
+          router.push(profil?.rol === "admin" ? safeNext : "/");
         } else {
           router.push(safeNext);
         }
       } else {
-        router.push(isAdmin ? "/yonetim" : "/siir-gonder");
+        router.push("/");
       }
 
       router.refresh();
@@ -109,7 +137,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-red-900/60 bg-red-950/35 px-4 py-3 font-mono text-xs text-red-300"
+          className="rounded-lg border border-red-900/60 bg-red-950/35 px-4 py-3 font-mono text-xs leading-relaxed text-red-300"
         >
           {error}
         </div>
